@@ -1,6 +1,7 @@
 package mcp
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -65,6 +66,17 @@ func NewServer(a *app.App, version string, logger *slog.Logger) (*sdk.Server, er
 
 func boolPtr(b bool) *bool { return &b }
 
+// marshal encodes without HTML escaping, so "&" stays readable in logs.
+func marshal(v any) ([]byte, error) {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(v); err != nil {
+		return nil, err
+	}
+	return bytes.TrimRight(buf.Bytes(), "\n"), nil
+}
+
 // handler adapts a use case to the SDK. Arguments are validated by the
 // application layer (the same code path as the CLI), so invalid input is
 // rejected before any subprocess starts.
@@ -78,7 +90,7 @@ func handler(a *app.App, name string) sdk.ToolHandler {
 		if err != nil {
 			return errorResult(err), nil
 		}
-		raw, err := json.Marshal(env)
+		raw, err := marshal(env)
 		if err != nil {
 			return errorResult(model.Errorf(model.CodeInternal, "result could not be serialized")), nil
 		}

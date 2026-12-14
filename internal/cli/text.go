@@ -32,7 +32,7 @@ func writeHealth(w io.Writer, e model.Envelope[model.Health]) {
 	checks := append([]model.Check(nil), h.Checks...)
 	sort.SliceStable(checks, func(i, j int) bool { return checks[i].Severity.Rank() > checks[j].Severity.Rank() })
 	for _, c := range checks {
-		fmt.Fprintf(w, "  %-9s %-17s %-28s %s\n", strings.ToUpper(string(c.Severity)), c.ID, c.Evidence, observed(c))
+		fmt.Fprintf(w, "  %-9s %-17s %-32s %s\n", strings.ToUpper(string(c.Severity)), c.ID, c.Evidence, observed(c))
 		if c.Severity != model.SeverityOK {
 			fmt.Fprintf(w, "  %-9s %s\n", "", c.Recommendation)
 		}

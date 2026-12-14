@@ -1,0 +1,33 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: checks
+        run: |
+          make vet
+          go test -race -count=1 ./...
+          make vuln
+      - name: build linux/amd64 and linux/arm64
+        run: VERSION=${GITHUB_REF_NAME} ./scripts/build-release.sh
+      - name: publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="## ${GITHUB_REF_NAME}" '$0 ~ "^## " {p = ($0 == v)} p' CHANGELOG.md > notes.md
+          gh release create "${GITHUB_REF_NAME}" dist/*.tar.gz dist/serverdoctor_linux_* dist/SHA256SUMS \
+            --title "ServerDoctor ${GITHUB_REF_NAME}" --notes-file notes.md

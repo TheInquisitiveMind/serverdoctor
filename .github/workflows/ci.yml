@@ -1,0 +1,63 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Native amd64 and arm64 runners, both with systemd and journald.
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: vet and format
+        run: make vet
+      - name: unit, contract and end-to-end tests
+        run: go test -count=1 ./...
+      - name: race detector
+        run: go test -race -count=1 ./...
+      - name: integration on the real host (systemd, journald)
+        run: go test -tags integration -count=1 -v ./test/integration/
+      - name: static binary check
+        run: |
+          CGO_ENABLED=0 go build -trimpath -o serverdoctor ./cmd/serverdoctor
+          file serverdoctor | tee /dev/stderr | grep -q "statically linked"
+          ./serverdoctor version
+          ./serverdoctor health --format json || test $? -le 3
+
+  fuzz-and-vuln:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: fuzz validators and redaction
+        run: make fuzz
+      - name: govulncheck
+        run: make vuln
+
+  docker:
+    name: ssh and no-systemd acceptance (T-08, T-10)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+      - run: make test-docker
