@@ -1,0 +1,38 @@
+# ServerDoctor configuration: /etc/serverdoctor/config.yaml
+#
+# Owned by root, mode 0644, not writable by the serverdoctor account.
+# Do not put secrets here. Validate with: serverdoctor config validate
+#
+# Read-only mode, redaction and the absence of a shell are fixed properties
+# of ServerDoctor; they have no switch here. Values below the "max" noted in
+# comments may be lowered, never raised.
+
+server:
+  name: production-01        # alias reported as "host"; the real hostname is never sent
+  timeout: 10s               # per operation, 1s to 30s
+  max_concurrent: 4          # parallel calls per process, 1 to 4
+  calls_per_minute: 60       # calls started per minute per process, 1 to 60
+
+collectors:
+  services: true             # list_services, service_status (systemd)
+  logs: true                 # service_logs (journald); disable if journal access is not acceptable
+
+security:
+  max_response_bytes: 65536  # whole MCP result including its text copy, 8192 to 65536
+  max_log_lines: 200         # 1 to 200
+  max_log_age: 24h           # 1m to 24h
+  allowed_mounts: ["/"]      # only these paths are reported by disk_stats and system_health
+  allowed_services:          # exact unit names; no globs. required units are checked by system_health
+    - {unit: nginx.service, required: true}
+    - {unit: postgresql.service, required: false}
+
+health:                      # percentages; a value equal to a threshold triggers it; warning < critical
+  cpu:    {warning: 80, critical: 95}
+  memory: {warning: 80, critical: 95}
+  disk:   {warning: 80, critical: 90}
+  inodes: {warning: 80, critical: 90}
+  swap:   {warning: 50, critical: 90}
+
+logging:                     # technical logs and audit records go to stderr, never stdout
+  level: info                # debug, info, warn, error
+  format: json               # json or text

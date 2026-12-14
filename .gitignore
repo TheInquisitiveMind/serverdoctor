@@ -1,0 +1,10 @@
+# Build output
+/dist/
+/serverdoctor
+*.test
+*.out
+coverage.*
+
+# Local test configs and fuzz cache
+/testdata/fuzz-cache/
+.env*
