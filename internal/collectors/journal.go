@@ -179,7 +179,11 @@ func toEntry(rec journalRecord) (model.LogEntry, bool, bool) {
 		}
 	}
 	msg := decodeMessage(rec.Message)
+	// Bound the work of redaction on huge messages. The pre-cut is far
+	// beyond the final 4 KiB, so nothing that is returned is affected.
+	msg, preCut := security.TruncateUTF8(msg, 4*MaxEntryBytes)
 	msg, truncated := security.CleanUntrusted(msg, MaxEntryBytes)
+	truncated = truncated || preCut
 	return model.LogEntry{Timestamp: model.FormatTime(ts), Level: level, Message: msg}, truncated, true
 }
 

@@ -47,14 +47,10 @@ type DiskStats struct {
 	Mounts []Mount `json:"mounts"`
 }
 
-// TrimOne drops the last mount.
-func (d *DiskStats) TrimOne() bool {
-	if len(d.Mounts) == 0 {
-		return false
-	}
-	d.Mounts = d.Mounts[:len(d.Mounts)-1]
-	return true
-}
+// Mounts are dropped from the end.
+func (d *DiskStats) Len() int            { return len(d.Mounts) }
+func (d *DiskStats) Droppable(k int) any { return d.Mounts[len(d.Mounts)-1-k] }
+func (d *DiskStats) Drop(k int)          { d.Mounts = d.Mounts[:len(d.Mounts)-k] }
 
 // Process is one entry of top_processes. It never contains argv or env.
 type Process struct {
@@ -71,14 +67,10 @@ type TopProcesses struct {
 	Processes []Process `json:"processes"`
 }
 
-// TrimOne drops the least loaded process (the last one).
-func (t *TopProcesses) TrimOne() bool {
-	if len(t.Processes) == 0 {
-		return false
-	}
-	t.Processes = t.Processes[:len(t.Processes)-1]
-	return true
-}
+// The least loaded processes (at the end) are dropped first.
+func (t *TopProcesses) Len() int            { return len(t.Processes) }
+func (t *TopProcesses) Droppable(k int) any { return t.Processes[len(t.Processes)-1-k] }
+func (t *TopProcesses) Drop(k int)          { t.Processes = t.Processes[:len(t.Processes)-k] }
 
 // ServiceSummary is one entry of list_services.
 type ServiceSummary struct {
@@ -94,14 +86,10 @@ type ServiceList struct {
 	Services []ServiceSummary `json:"services"`
 }
 
-// TrimOne drops the last service.
-func (s *ServiceList) TrimOne() bool {
-	if len(s.Services) == 0 {
-		return false
-	}
-	s.Services = s.Services[:len(s.Services)-1]
-	return true
-}
+// Services are dropped from the end.
+func (s *ServiceList) Len() int            { return len(s.Services) }
+func (s *ServiceList) Droppable(k int) any { return s.Services[len(s.Services)-1-k] }
+func (s *ServiceList) Drop(k int)          { s.Services = s.Services[:len(s.Services)-k] }
 
 // ServiceStatus is the data of service_status. Missing fields are null.
 type ServiceStatus struct {
@@ -128,14 +116,13 @@ type ServiceLogs struct {
 	Entries       []LogEntry `json:"entries"`
 }
 
-// TrimOne drops the oldest entry, so the most recent ones are kept.
-func (s *ServiceLogs) TrimOne() bool {
-	if len(s.Entries) == 0 {
-		return false
-	}
-	s.Entries = s.Entries[1:]
+// The oldest entries (at the start) are dropped first, so the most recent
+// ones are kept.
+func (s *ServiceLogs) Len() int            { return len(s.Entries) }
+func (s *ServiceLogs) Droppable(k int) any { return s.Entries[k] }
+func (s *ServiceLogs) Drop(k int) {
+	s.Entries = s.Entries[k:]
 	s.ReturnedCount = len(s.Entries)
-	return true
 }
 
 // Severity of a health check and of the overall health.

@@ -95,10 +95,15 @@ func AsError(err error) *Error {
 }
 
 // Trimmable is implemented by data types that can drop whole records to fit
-// the output limit. TrimOne removes the least important record and reports
-// whether anything was removed.
+// the output limit. Records are dropped in a fixed order of importance:
+// Droppable(0) is the first record that would go.
 type Trimmable interface {
-	TrimOne() bool
+	// Len is the number of records that may be dropped.
+	Len() int
+	// Droppable returns the k-th record in drop order.
+	Droppable(k int) any
+	// Drop removes the first k records in drop order.
+	Drop(k int)
 }
 
 // JSONSize returns the size of v marshaled as JSON and the size of the same

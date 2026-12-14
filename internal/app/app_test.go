@@ -440,3 +440,72 @@ func FuzzCall(f *testing.F) {
 		}
 	})
 }
+
+// T-07: huge journal lines are bounded before redaction. The real runner
+// stops reading journalctl at 16 MiB, so 18 entries of ~900 KiB are the
+// worst case; they must be processed quickly and still fit the limit.
+func TestHugeLogMessagesAreCheap(t *testing.T) {
+	if raceEnabled {
+		t.Skip("timing test; the race detector distorts it")
+	}
+	f := newFixture(t, fullConfig)
+	huge := strings.Repeat("password=abc ", 70000) // ~900 KiB
+	b, _ := json.Marshal(huge)
+	f.runner.Respond = func(string, []string) ([]string, string, error) {
+		lines := make([]string, 18)
+		for k := range lines {
+			lines[k] = fmt.Sprintf(`{"__REALTIME_TIMESTAMP":"%d","PRIORITY":"3","MESSAGE":%s}`, 1797000000000000+k, b)
+		}
+		return lines, "", nil
+	}
+	start := time.Now()
+	out, err := f.app.Call(context.Background(), app.ToolServiceLogs, []byte(`{"service":"nginx.service","lines":200}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d := time.Since(start); d > 2*time.Second {
+		t.Fatalf("took %v", d)
+	}
+	env := out.(model.Envelope[model.ServiceLogs])
+	raw, _ := json.Marshal(env)
+	if strings.Contains(string(raw), "abc") || !env.Truncated {
+		t.Fatal("secret survived or truncation not reported")
+	}
+}
+
+// Health trimming drops only ok checks and keeps every problem.
+func TestHealthOutputLimitKeepsProblems(t *testing.T) {
+	var y strings.Builder
+	y.WriteString("security:\n  max_response_bytes: 8192\n  allowed_mounts: [\"/\"")
+	src := testutil.HealthyHost()
+	for k := 0; k < 60; k++ {
+		m := fmt.Sprintf("/mnt/volume-with-a-long-name-%02d", k)
+		y.WriteString(`, "` + m + `"`)
+		src.Mounts[m] = "ext4"
+		src.FS[m] = collectors.FSRaw{TotalBytes: 100, FreeBytes: 50, AvailableBytes: 50, InodesTotal: 10, InodesFree: 9}
+	}
+	src.FS["/mnt/volume-with-a-long-name-59"] = collectors.FSRaw{TotalBytes: 100, FreeBytes: 1, AvailableBytes: 1, InodesTotal: 10, InodesFree: 9}
+	y.WriteString("]\n")
+	a := app.New(cfg(t, y.String()), testutil.Deps(src, &testutil.Runner{}), nil, slog.LevelInfo)
+	env, err := a.SystemHealth(context.Background(), app.EmptyInput{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := json.Marshal(env)
+	text, _ := json.Marshal(string(raw))
+	if len(raw)+len(text) > 8192 || !env.Truncated {
+		t.Fatalf("size %d truncated %v", len(raw)+len(text), env.Truncated)
+	}
+	if env.Data.Overall != model.SeverityCritical {
+		t.Fatalf("overall %s", env.Data.Overall)
+	}
+	found := false
+	for _, c := range env.Data.Checks {
+		if c.Severity == model.SeverityCritical && c.Evidence == "/mnt/volume-with-a-long-name-59" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("the critical check was dropped")
+	}
+}

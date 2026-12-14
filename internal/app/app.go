@@ -209,7 +209,9 @@ func mapErr(ctx context.Context, err error) error {
 }
 
 // fit drops whole records until the result, including its text copy,
-// fits max_response_bytes. JSON is never cut.
+// fits max_response_bytes. JSON is never cut. The number of records to drop
+// is estimated from their individual sizes, so the result is serialized only
+// a few times even for large outputs.
 func (a *App) fit(env any) error {
 	budget := a.policy.MaxResponseBytes() - responseOverhead
 	size := func() (int, error) {
@@ -227,16 +229,30 @@ func (a *App) fit(env any) error {
 	if !ok {
 		return model.Errorf(model.CodeOutputLimit, "result exceeds %d bytes", a.policy.MaxResponseBytes())
 	}
-	for n > budget {
-		if !tr.TrimOne() {
-			return model.Errorf(model.CodeOutputLimit, "result exceeds %d bytes", a.policy.MaxResponseBytes())
+	// Estimate: each record costs its JSON, its escaped copy and separators.
+	excess, k, freed := n-budget, 0, 0
+	for k < tr.Len() && freed < excess {
+		raw, asString, err := model.JSONSize(tr.Droppable(k))
+		if err != nil {
+			return model.Errorf(model.CodeInternal, "result could not be serialized")
 		}
-		setTruncated(env)
+		freed += raw + asString + 2
+		k++
+	}
+	tr.Drop(k)
+	setTruncated(env)
+	for {
 		if n, err = size(); err != nil {
 			return model.Errorf(model.CodeInternal, "result could not be serialized")
 		}
+		if n <= budget {
+			return nil
+		}
+		if tr.Len() == 0 {
+			return model.Errorf(model.CodeOutputLimit, "result exceeds %d bytes", a.policy.MaxResponseBytes())
+		}
+		tr.Drop(1)
 	}
-	return nil
 }
 
 func envelopeData(env any) (model.Trimmable, bool) {
@@ -255,17 +271,34 @@ func envelopeData(env any) (model.Trimmable, bool) {
 	return nil, false
 }
 
-// healthTrim drops ok checks first, never the ones that explain a problem.
+// healthTrim drops ok checks only, from the end, never the ones that
+// explain a problem.
 type healthTrim model.Health
 
-func (h *healthTrim) TrimOne() bool {
+func (h *healthTrim) okIndexes() []int {
+	var idx []int
 	for i := len(h.Checks) - 1; i >= 0; i-- {
 		if h.Checks[i].Severity == model.SeverityOK {
-			h.Checks = append(h.Checks[:i], h.Checks[i+1:]...)
-			return true
+			idx = append(idx, i)
 		}
 	}
-	return false
+	return idx
+}
+
+func (h *healthTrim) Len() int            { return len(h.okIndexes()) }
+func (h *healthTrim) Droppable(k int) any { return h.Checks[h.okIndexes()[k]] }
+func (h *healthTrim) Drop(k int) {
+	drop := map[int]bool{}
+	for _, i := range h.okIndexes()[:k] {
+		drop[i] = true
+	}
+	kept := h.Checks[:0]
+	for i, c := range h.Checks {
+		if !drop[i] {
+			kept = append(kept, c)
+		}
+	}
+	h.Checks = kept
 }
 
 func setTruncated(env any) {

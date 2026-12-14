@@ -1,0 +1,16 @@
+# Hardened sshd for the serverdoctor account (test copy of docs/ssh.md).
+Port 22
+HostKey /etc/ssh/ssh_host_ed25519_key
+PermitRootLogin no
+AllowUsers serverdoctor
+AuthenticationMethods publickey
+PubkeyAuthentication yes
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+# Keys live in a root owned file the agent account cannot edit.
+AuthorizedKeysFile /etc/ssh/authorized_keys/%u
+PermitUserEnvironment no
+PermitUserRC no
+# The restrictions under test come from authorized_keys:
+#   restrict,command="/usr/local/bin/serverdoctor serve"
+LogLevel VERBOSE

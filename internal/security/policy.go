@@ -82,7 +82,7 @@ func ParseDuration(s string) (time.Duration, error) {
 	}
 	if strings.HasSuffix(s, "d") {
 		n, err := strconv.ParseUint(strings.TrimSuffix(s, "d"), 10, 16)
-		if err != nil {
+		if err != nil || n == 0 {
 			return 0, fmt.Errorf("invalid duration")
 		}
 		return time.Duration(n) * 24 * time.Hour, nil

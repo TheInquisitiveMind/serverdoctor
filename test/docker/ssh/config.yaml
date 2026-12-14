@@ -1,0 +1,7 @@
+server: {name: docker-test}
+collectors: {services: true, logs: true}
+security:
+  allowed_mounts: ["/"]
+  allowed_services:
+    - {unit: nginx.service, required: true}
+logging: {level: info, format: json}
