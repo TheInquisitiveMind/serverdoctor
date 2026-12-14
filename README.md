@@ -224,7 +224,7 @@ result. Full contracts with examples: [docs/tools.md](docs/tools.md).
 | `cpu_stats` | `sample_ms` 250-2000 (1000) | `usage_pct`, `sample_ms`, `logical_cpu_count`, `load_1m`, `load_5m`, `load_15m` |
 | `memory_stats` | `{}` | `total_bytes`, `available_bytes`, `used_bytes` (total minus available), `usage_pct`, swap totals, `swap_usage_pct` (null without swap) |
 | `disk_stats` | `{}` | `mounts[]`: `mount`, `fs_type`, bytes, `usage_pct` = used/(used+available), `inode_usage_pct` |
-| `top_processes` | `sort` cpu or memory, `limit` 1-50 (10), `sample_ms` | `processes[]`: `pid`, `name`, `cpu_pct` (100 = one core), `rss_bytes` |
+| `top_processes` | `sort` cpu or memory, `limit` 1-50 (10), `sample_ms` | `processes[]`: `pid`, `name` (kernel command name, cut to 15 characters), `cpu_pct` (100 = one core), `rss_bytes` |
 | `list_services` | `{}` | `services[]`: allowlisted units with states and `required` |
 | `service_status` | `service` | `unit`, `load_state`, `active_state`, `sub_state`, `result`, `restart_count`, `started_at` |
 | `service_logs` | `service`, `lines` 1-200 (50), `since` 1m-24h (30m), `level` all, warning or error | `unit`, `returned_count`, `entries[]` oldest first: `timestamp`, `level`, `message` |

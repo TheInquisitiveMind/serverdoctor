@@ -55,7 +55,7 @@ func (d *DiskStats) Drop(k int)          { d.Mounts = d.Mounts[:len(d.Mounts)-k]
 // Process is one entry of top_processes. It never contains argv or env.
 type Process struct {
 	PID      int     `json:"pid"`
-	Name     string  `json:"name" jsonschema:"kernel command name (comm), sanitized"`
+	Name     string  `json:"name" jsonschema:"kernel command name (comm), sanitized; the kernel cuts it to 15 characters, so a cut name is normal"`
 	CPUPct   float64 `json:"cpu_pct" jsonschema:"100 means one full core; can exceed 100"`
 	RSSBytes int64   `json:"rss_bytes"`
 }
