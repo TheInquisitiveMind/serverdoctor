@@ -45,8 +45,29 @@ specification (2 vCPU, 2 GiB RAM) is slower; these numbers show the margin, they
 | p95 `cpu_stats` with a 1 s sample | <= 2 s | 1.005 s |
 | p95 `system_health` | <= 5 s | 1.004 s |
 
+### Local run with a real MCP client, 2026-12-14
+
+Installed on the WSL host with `test/local/setup-local-mcp-client.sh` (the README steps: binary in
+`/usr/local/bin`, root-owned config, dedicated `serverdoctor` account without sudo and without journal
+access) and registered in a desktop MCP client as a local STDIO server started through
+`sudo -n -u serverdoctor /usr/local/bin/serverdoctor serve`.
+
+| Check | Result |
+| --- | --- |
+| `sudo -u serverdoctor serverdoctor doctor` | all OK except the expected `WARN nginx.service` (not installed) and `FAIL journal` (no journal group) |
+| Client connection check | connected; the client lists all 9 tools |
+| New client session asked "Is this server healthy?" in plain words | the model picked the tools itself: `system_health`, `top_processes`, `list_services`, `memory_stats`, `service_status`, `service_logs` |
+| Health verdict | `ok`, coverage `complete`, both required services active |
+| `service_logs cron.service` without journal access | `FORBIDDEN: the account cannot read the system journal; logs of this unit are not visible` |
+| `service_status ssh.service` (not allowlisted) | `FORBIDDEN: service is not on the allowlist` |
+| Audit on stderr | one record per call with request id, tool, outcome, duration and error code only |
+
+Client feedback from that session: process names are cut at 15 characters (the kernel limit) and the
+tool description did not say so; a refusal does not point to `list_services` for the allowlist.
+
 ### Still to do on a real server
 
 The Definition of Done requires a run on a real VPS: install the binary, validate the configuration,
-connect an MCP client through SSH and diagnose with limited permissions. That needs a target server and
-is not part of the automated suite.
+connect an MCP client through SSH and diagnose with limited permissions. The local run above covers the
+client and the limited account on real systemd; the SSH path on a real server is still open. It needs a
+target server and is not part of the automated suite.
