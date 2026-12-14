@@ -5,9 +5,9 @@ package mcp
 import (
 	"github.com/google/jsonschema-go/jsonschema"
 
-	"github.com/ashenash/serverdoctor/internal/app"
-	"github.com/ashenash/serverdoctor/internal/config"
-	"github.com/ashenash/serverdoctor/internal/model"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/app"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/config"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/model"
 )
 
 // ToolDef is the public contract of one tool.

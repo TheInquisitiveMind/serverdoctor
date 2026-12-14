@@ -5,8 +5,8 @@ package health
 import (
 	"fmt"
 
-	"github.com/ashenash/serverdoctor/internal/config"
-	"github.com/ashenash/serverdoctor/internal/model"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/config"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/model"
 )
 
 // Check IDs.

@@ -9,8 +9,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ashenash/serverdoctor/internal/app"
-	"github.com/ashenash/serverdoctor/internal/collectors"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/app"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/collectors"
 )
 
 // Source is a configurable collectors.Source.

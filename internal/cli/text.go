@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/ashenash/serverdoctor/internal/app"
-	"github.com/ashenash/serverdoctor/internal/model"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/app"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/model"
 )
 
 func writeWarnings(w io.Writer, ws []model.Warning) {

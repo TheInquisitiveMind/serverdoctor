@@ -13,10 +13,10 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/ashenash/serverdoctor/internal/collectors"
-	"github.com/ashenash/serverdoctor/internal/config"
-	"github.com/ashenash/serverdoctor/internal/model"
-	"github.com/ashenash/serverdoctor/internal/security"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/collectors"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/config"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/model"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/security"
 )
 
 // Tool names. They are part of the public API.

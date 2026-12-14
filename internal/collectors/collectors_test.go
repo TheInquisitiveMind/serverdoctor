@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ashenash/serverdoctor/internal/collectors"
-	"github.com/ashenash/serverdoctor/internal/model"
-	"github.com/ashenash/serverdoctor/internal/testutil"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/collectors"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/model"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/testutil"
 )
 
 func host(src *testutil.Source) *collectors.Host {

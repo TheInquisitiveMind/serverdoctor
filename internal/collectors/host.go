@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ashenash/serverdoctor/internal/model"
-	"github.com/ashenash/serverdoctor/internal/security"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/model"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/security"
 )
 
 // Result is what a collector returns: data (nil when there is none), a

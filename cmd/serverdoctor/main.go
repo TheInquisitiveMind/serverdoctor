@@ -5,7 +5,7 @@ package main
 import (
 	"os"
 
-	"github.com/ashenash/serverdoctor/internal/cli"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/cli"
 )
 
 // version is set at build time with -ldflags "-X main.version=v0.1.0".

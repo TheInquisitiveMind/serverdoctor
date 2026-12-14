@@ -7,8 +7,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/ashenash/serverdoctor/internal/config"
-	"github.com/ashenash/serverdoctor/internal/model"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/config"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/model"
 )
 
 // T-06: known secret patterns are masked.

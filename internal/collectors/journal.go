@@ -10,8 +10,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/ashenash/serverdoctor/internal/model"
-	"github.com/ashenash/serverdoctor/internal/security"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/model"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/security"
 )
 
 // MaxEntryBytes is the per-entry message limit (4 KiB).

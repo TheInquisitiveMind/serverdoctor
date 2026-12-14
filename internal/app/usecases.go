@@ -10,9 +10,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ashenash/serverdoctor/internal/collectors"
-	"github.com/ashenash/serverdoctor/internal/health"
-	"github.com/ashenash/serverdoctor/internal/model"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/collectors"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/health"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/model"
 )
 
 // Input ranges and defaults from the contract.

@@ -3,7 +3,7 @@ package app
 import (
 	"context"
 
-	"github.com/ashenash/serverdoctor/internal/model"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/model"
 )
 
 // Call runs a tool by name with raw JSON arguments. It is the single entry

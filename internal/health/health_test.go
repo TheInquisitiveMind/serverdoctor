@@ -3,8 +3,8 @@ package health
 import (
 	"testing"
 
-	"github.com/ashenash/serverdoctor/internal/config"
-	"github.com/ashenash/serverdoctor/internal/model"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/config"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/model"
 )
 
 func f(v float64) *float64 { return &v }

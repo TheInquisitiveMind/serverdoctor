@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ashenash/serverdoctor/internal/model"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/model"
 )
 
 // ErrNoSystemd means systemd is not the running init system or systemctl

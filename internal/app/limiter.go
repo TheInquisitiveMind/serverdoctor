@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ashenash/serverdoctor/internal/model"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/model"
 )
 
 // Limiter bounds concurrent calls (a queue with a deadline) and the number

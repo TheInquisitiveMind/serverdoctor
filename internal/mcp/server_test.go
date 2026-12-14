@@ -10,10 +10,10 @@ import (
 	"github.com/google/jsonschema-go/jsonschema"
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/ashenash/serverdoctor/internal/app"
-	"github.com/ashenash/serverdoctor/internal/config"
-	"github.com/ashenash/serverdoctor/internal/mcp"
-	"github.com/ashenash/serverdoctor/internal/testutil"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/app"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/config"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/mcp"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/testutil"
 )
 
 const fullConfig = `

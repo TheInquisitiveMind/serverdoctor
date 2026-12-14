@@ -11,11 +11,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ashenash/serverdoctor/internal/app"
-	"github.com/ashenash/serverdoctor/internal/collectors"
-	"github.com/ashenash/serverdoctor/internal/config"
-	"github.com/ashenash/serverdoctor/internal/model"
-	"github.com/ashenash/serverdoctor/internal/testutil"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/app"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/collectors"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/config"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/model"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/testutil"
 )
 
 const fullConfig = `

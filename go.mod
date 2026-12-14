@@ -1,4 +1,4 @@
-module github.com/ashenash/serverdoctor
+module github.com/TheInquisitiveMind/serverdoctor
 
 go 1.27.5
 

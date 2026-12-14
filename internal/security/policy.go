@@ -6,8 +6,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ashenash/serverdoctor/internal/config"
-	"github.com/ashenash/serverdoctor/internal/model"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/config"
+	"github.com/TheInquisitiveMind/serverdoctor/internal/model"
 )
 
 // Policy is the access policy derived from the configuration. Both the MCP
