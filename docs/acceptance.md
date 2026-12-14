@@ -63,7 +63,8 @@ access) and registered in a desktop MCP client as a local STDIO server started t
 | Audit on stderr | one record per call with request id, tool, outcome, duration and error code only |
 
 Client feedback from that session: process names are cut at 15 characters (the kernel limit) and the
-tool description did not say so; a refusal does not point to `list_services` for the allowlist.
+tool description did not say so; a refusal did not point to `list_services` for the allowlist. Both
+were fixed after this run.
 
 ### Still to do on a real server
 

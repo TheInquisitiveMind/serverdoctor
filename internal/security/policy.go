@@ -20,8 +20,12 @@ type Policy struct {
 func NewPolicy(cfg *config.Config) *Policy { return &Policy{cfg: cfg} }
 
 // errNotAllowed is deliberately identical for unknown and existing units so
-// a denial does not reveal whether a unit exists.
-func errNotAllowed() error {
+// a denial does not reveal whether a unit exists. It depends only on the
+// configuration: it points to list_services when that tool is enabled.
+func (p *Policy) errNotAllowed() error {
+	if p.cfg.Collectors.Services {
+		return model.Errorf(model.CodeForbidden, "service is not on the allowlist; list_services shows the allowed units")
+	}
 	return model.Errorf(model.CodeForbidden, "service is not on the allowlist")
 }
 
@@ -36,7 +40,7 @@ func (p *Policy) AuthorizeService(unit string) (config.AllowedService, error) {
 	}
 	s, ok := p.cfg.ServiceAllowed(unit)
 	if !ok {
-		return config.AllowedService{}, errNotAllowed()
+		return config.AllowedService{}, p.errNotAllowed()
 	}
 	return s, nil
 }

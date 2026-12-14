@@ -37,7 +37,7 @@ version. The exact JSON Schemas are served by `tools/list` (`inputSchema`, `outp
 | Error code | When |
 | --- | --- |
 | `INVALID_ARGUMENT` | Malformed or out-of-range input, unknown field, invalid unit name. |
-| `FORBIDDEN` | Unit not on the allowlist, tool disabled, or the account may not read the journal. |
+| `FORBIDDEN` | Unit not on the allowlist, tool disabled, or the account may not read the journal. A unit outside the allowlist always gets the same message, whether it exists or not: `service is not on the allowlist; list_services shows the allowed units` (without the hint when `list_services` is disabled). |
 | `UNAVAILABLE` | A mandatory reading failed completely (for example `/proc/meminfo` unreadable). |
 | `TIMEOUT` | The operation exceeded `server.timeout` or was cancelled. |
 | `BUSY` | More than `calls_per_minute`, or no free slot before the timeout. |
@@ -119,7 +119,7 @@ excludes blocks reserved for root, like `df`. A path that cannot be read is left
 ## top_processes `{ sort?: cpu|memory = cpu, limit?: 1-50 = 10, sample_ms?: 250-2000 = 1000 }`
 
 CPU is the delta of user and system time over the sample; 100 means one full core and the value can
-exceed 100. `name` is the kernel command name (at most 15 characters), sanitized. Arguments and
+exceed 100. `name` is the kernel command name, sanitized and cut by the kernel to 15 characters (`docker-desktop-proxy` shows as `docker-desktop-`). Arguments and
 environment are never read. Processes that exit during the sample (or whose PID is reused) are skipped
 with a `PROCESSES_SKIPPED` warning.
 

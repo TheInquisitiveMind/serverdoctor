@@ -106,6 +106,13 @@ func TestAuthorizeService(t *testing.T) {
 	if model.CodeOf(errForeign) != model.CodeForbidden || errForeign.Error() != errMissing.Error() {
 		t.Fatalf("denials must be identical FORBIDDEN errors: %v / %v", errForeign, errMissing)
 	}
+	if !strings.Contains(errForeign.Error(), "list_services shows the allowed units") {
+		t.Errorf("denial should point to list_services when it is enabled: %v", errForeign)
+	}
+	logsOnly := policy(t, "collectors: {services: false, logs: true}\nsecurity:\n  allowed_services: [{unit: nginx.service}]\n")
+	if _, err := logsOnly.AuthorizeService("sshd.service"); model.CodeOf(err) != model.CodeForbidden || strings.Contains(err.Error(), "list_services") {
+		t.Errorf("without list_services the denial must not name it: %v", err)
+	}
 	for _, bad := range []string{"", "nginx*", "--help", "nginx.service\n", "../x.service"} {
 		_, err := p.AuthorizeService(bad)
 		if model.CodeOf(err) != model.CodeInvalidArgument {

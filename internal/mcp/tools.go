@@ -116,7 +116,9 @@ func Definitions(cfg *config.Config) map[string]ToolDef {
 			Name:  app.ToolTopProcesses,
 			Title: "Top processes",
 			Description: "Processes using the most CPU or memory. cpu_pct is measured over sample_ms; 100 means one full core and the value can exceed 100. " +
-				"Only PID, command name and resident memory are returned: never arguments or environment. Processes that exit during the sample are skipped." + untrusted,
+				"Only PID, command name and resident memory are returned: never arguments or environment. " +
+				"The name is the kernel command name, cut to 15 characters (for example docker-desktop-); a cut name is not an error. " +
+				"Processes that exit during the sample are skipped." + untrusted,
 			Input: objectSchema(map[string]*jsonschema.Schema{
 				"sort":      enumProp("Sort by cpu or memory (rss).", "cpu", "cpu", "memory"),
 				"limit":     intProp("Number of processes to return.", app.ProcLimitMin, app.ProcLimitMax, app.ProcLimitDef),
